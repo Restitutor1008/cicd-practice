@@ -4,19 +4,21 @@ pipeline {
     stages {
         stage('Build') {
             steps {
-                echo 'Building application version 2'
+                sh 'mkdir -p build'
+                sh 'javac -d build Main.java'
+                sh 'jar --create --file app.jar --main-class Main -C build .'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Testing application'
+                sh 'test "$(java -jar app.jar)" = "Hello Jenkins"'
             }
         }
 
-        stage('Deploy') {
+        stage('Archive') {
             steps {
-                echo 'Deploying application'
+                archiveArtifacts artifacts: 'app.jar'
             }
         }
     }
