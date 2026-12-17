@@ -12,7 +12,16 @@ pipeline {
 
         stage('Test') {
             steps {
-                sh 'test "$(java -jar app.jar)" = "Hello Jenkins"'
+                sh '''
+                    PORT=18080 java -jar app.jar &
+                    pid=$!
+
+                    trap 'kill "$pid" 2>/dev/null || true' EXIT
+
+                    response=$(curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://localhost:18080/)
+
+                    test "$response" = "Hello Jenkins V2"
+                '''
             }
         }
 
