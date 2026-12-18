@@ -30,5 +30,10 @@ pipeline {
                 archiveArtifacts artifacts: 'app.jar'
             }
         }
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t cicd-practice:${BUILD_NUMBER} .'
+            }
+        }
     }
 }
